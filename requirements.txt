@@ -1,0 +1,24 @@
+# ── Core ──────────────────────────────────────────────────────────────────────
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+seaborn>=0.12
+
+# ── Exchange connectivity ──────────────────────────────────────────────────────
+ccxt>=4.2               # pip install ccxt
+
+# ── Technical indicators (optional – bot works without it) ────────────────────
+# TA-Lib requires the C library first:
+#   Ubuntu:  sudo apt-get install ta-lib
+#   macOS:   brew install ta-lib
+# Then: pip install TA-Lib
+# TA-Lib>=0.4.28
+
+# ── Env / config ──────────────────────────────────────────────────────────────
+python-dotenv>=1.0
+
+# ── Discord notifications (V2) ─────────────────────────────────────────────────
+requests>=2.31           # already pulled by ccxt, listed explicitly for clarity
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+pytest>=8.0
