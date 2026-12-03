@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-label="Conviction score examples against the BUY (60) and STRONG BUY (80) thresholds">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#ef5350" fill-opacity="0.12"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ef5350" stroke-width="3" stroke-opacity="0.55"/>
+    </pattern>
+    <style>
+      text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .t   { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .st  { font-size: 13.5px; fill: #b8bdd0; }
+      .row { font-size: 14.5px; font-weight: 600; fill: #e6e6f0; }
+      .note{ font-size: 12px; fill: #9aa0b4; }
+      .seg { font-size: 12px; font-weight: 700; fill: #0d0d1a; }
+      .ax  { font-size: 12px; fill: #9aa0b4; }
+      .res { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+      .thr { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="600" rx="18" fill="#1a1a2e"/>
+
+  <text x="40" y="44" class="t">How a trade decision is scored</text>
+  <text x="40" y="70" class="st">Each strategy adds points according to its own conviction. Score is capped at 100, then adjusted by time of week.</text>
+
+  <!-- Legend -->
+  <g transform="translate(40 88)">
+    <rect width="16" height="16" rx="3" fill="#26a69a"/><text x="24" y="13" class="st">STRONG = 40</text>
+    <rect x="140" width="16" height="16" rx="3" fill="#b388ff"/><text x="164" y="13" class="st">MODERATE = 30</text>
+    <rect x="300" width="16" height="16" rx="3" fill="#90a4ae"/><text x="324" y="13" class="st">WEAK = 10</text>
+    <rect x="430" width="16" height="16" rx="3" fill="url(#hatch)" stroke="#ef5350" stroke-opacity="0.6"/><text x="454" y="13" class="st">removed (cap / weekend factor)</text>
+  </g>
+
+  <!-- Zones: x = 330 + score * 6 -->
+  <rect x="330" y="124" width="360" height="410" fill="#ffffff" fill-opacity="0.02"/>
+  <rect x="690" y="124" width="120" height="410" fill="#26a69a" fill-opacity="0.08"/>
+  <rect x="810" y="124" width="120" height="410" fill="#00e676" fill-opacity="0.12"/>
+  <text x="750" y="140" class="thr" fill="#26a69a" text-anchor="middle">BUY</text>
+  <text x="870" y="140" class="thr" fill="#00e676" text-anchor="middle">STRONG BUY</text>
+  <line x1="690" y1="124" x2="690" y2="534" stroke="#26a69a" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="810" y1="124" x2="810" y2="534" stroke="#00e676" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="930" y1="124" x2="930" y2="534" stroke="#ef5350" stroke-width="1.5"/>
+
+  <!-- Axis -->
+  <line x1="330" y1="534" x2="930" y2="534" stroke="#333355" stroke-width="1.5"/>
+  <text x="330" y="554" class="ax" text-anchor="middle">0</text>
+  <text x="510" y="554" class="ax" text-anchor="middle">30</text>
+  <text x="690" y="554" class="ax" text-anchor="middle">&gt; 60</text>
+  <text x="810" y="554" class="ax" text-anchor="middle">&gt; 80</text>
+  <text x="930" y="554" class="ax" text-anchor="middle">100 cap</text>
+
+  <!-- Row 1: single STRONG -->
+  <text x="40" y="171" class="row">1 × STRONG</text>
+  <text x="40" y="188" class="note">a single strategy is never enough</text>
+  <rect x="330" y="158" width="240" height="30" rx="4" fill="#26a69a" fill-opacity="0.35"/>
+  <text x="450" y="178" class="seg" text-anchor="middle" fill-opacity="0.7">40</text>
+  <text x="960" y="178" class="res" fill="#ef5350">REJECTED · &lt; 2 strategies</text>
+
+  <!-- Row 2: 2x MODERATE -->
+  <text x="40" y="227" class="row">2 × MODERATE</text>
+  <text x="40" y="244" class="note">60 is not strictly above 60</text>
+  <rect x="330" y="214" width="180" height="30" rx="4" fill="#b388ff"/>
+  <rect x="510" y="214" width="180" height="30" rx="4" fill="#b388ff" stroke="#1a1a2e" stroke-width="2"/>
+  <text x="420" y="234" class="seg" text-anchor="middle">30</text>
+  <text x="600" y="234" class="seg" text-anchor="middle">30</text>
+  <text x="960" y="234" class="res" fill="#9aa0b4">NO TRADE · 60</text>
+
+  <!-- Row 3: STRONG + MODERATE -->
+  <text x="40" y="283" class="row">STRONG + MODERATE</text>
+  <text x="40" y="300" class="note">weekday, outside US session</text>
+  <rect x="330" y="270" width="240" height="30" rx="4" fill="#26a69a"/>
+  <rect x="570" y="270" width="180" height="30" rx="4" fill="#b388ff" stroke="#1a1a2e" stroke-width="2"/>
+  <text x="450" y="290" class="seg" text-anchor="middle">40</text>
+  <text x="660" y="290" class="seg" text-anchor="middle">30</text>
+  <text x="960" y="290" class="res" fill="#26a69a">BUY · 70</text>
+
+  <!-- Row 4: STRONG + MODERATE in US session -->
+  <text x="40" y="339" class="row">STRONG + MODERATE</text>
+  <text x="40" y="356" class="note">US session 09:30–16:00 ET · × 1.2</text>
+  <rect x="330" y="326" width="288" height="30" rx="4" fill="#26a69a"/>
+  <rect x="618" y="326" width="216" height="30" rx="4" fill="#b388ff" stroke="#1a1a2e" stroke-width="2"/>
+  <text x="474" y="346" class="seg" text-anchor="middle">48</text>
+  <text x="726" y="346" class="seg" text-anchor="middle">36</text>
+  <text x="960" y="346" class="res" fill="#00e676">STRONG BUY · 84</text>
+
+  <!-- Row 5: 2x STRONG -->
+  <text x="40" y="395" class="row">2 × STRONG</text>
+  <text x="40" y="412" class="note">80 is not strictly above 80</text>
+  <rect x="330" y="382" width="240" height="30" rx="4" fill="#26a69a"/>
+  <rect x="570" y="382" width="240" height="30" rx="4" fill="#26a69a" stroke="#1a1a2e" stroke-width="2"/>
+  <text x="450" y="402" class="seg" text-anchor="middle">40</text>
+  <text x="690" y="402" class="seg" text-anchor="middle">40</text>
+  <text x="960" y="402" class="res" fill="#26a69a">BUY · 80</text>
+
+  <!-- Row 6: 2x STRONG on weekend -->
+  <text x="40" y="451" class="row">2 × STRONG · weekend</text>
+  <text x="40" y="468" class="note">Saturday / Sunday · × 0.6</text>
+  <rect x="330" y="438" width="144" height="30" rx="4" fill="#26a69a"/>
+  <rect x="474" y="438" width="144" height="30" rx="4" fill="#26a69a" stroke="#1a1a2e" stroke-width="2"/>
+  <rect x="618" y="438" width="192" height="30" rx="4" fill="url(#hatch)"/>
+  <text x="402" y="458" class="seg" text-anchor="middle">24</text>
+  <text x="546" y="458" class="seg" text-anchor="middle">24</text>
+  <text x="960" y="458" class="res" fill="#9aa0b4">NO TRADE · 48</text>
+
+  <!-- Row 7: capped -->
+  <text x="40" y="507" class="row">2 × STRONG + MODERATE</text>
+  <text x="40" y="524" class="note">110 raw, capped at 100</text>
+  <rect x="330" y="494" width="240" height="30" rx="4" fill="#26a69a"/>
+  <rect x="570" y="494" width="240" height="30" rx="4" fill="#26a69a" stroke="#1a1a2e" stroke-width="2"/>
+  <rect x="810" y="494" width="120" height="30" rx="4" fill="#b388ff" stroke="#1a1a2e" stroke-width="2"/>
+  <rect x="930" y="494" width="20" height="30" fill="url(#hatch)"/>
+  <text x="450" y="514" class="seg" text-anchor="middle">40</text>
+  <text x="690" y="514" class="seg" text-anchor="middle">40</text>
+  <text x="870" y="514" class="seg" text-anchor="middle">20 / 30</text>
+  <text x="962" y="514" class="res" fill="#00e676">STRONG BUY · 100</text>
+
+  <text x="40" y="584" class="note">Conflicting directions on the same symbol skip it entirely · one contribution per strategy (strongest kept) · all values from ScoringConfig in config.py</text>
+</svg>
