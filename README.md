@@ -6,7 +6,7 @@
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Exchange" src="https://img.shields.io/badge/exchange-Binance%20Futures-F0B90B?logo=binance&logoColor=white">
   <img alt="Mode" src="https://img.shields.io/badge/mode-paper%20trading-26a69a">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
+  <a href="https://github.com/AlekNomu/trading_bot/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/AlekNomu/trading_bot/actions/workflows/tests.yml/badge.svg?branch=develop"></a>
 </p>
 
 **CryptoBot** watches 27 USDT pairs on Binance on the 1-hour timeframe. Eight independent strategies look for setups, and a scoring engine combines their opinions into a single **conviction score from 0 to 100**. A trade is only simulated when at least two strategies agree, the score clears the threshold, BTC's trend allows it, and every risk gate passes.
