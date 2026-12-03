@@ -1,219 +1,265 @@
-# CryptoBot – Algorithmic Trading Bot (Paper Mode)
+<p align="center">
+  <img src="docs/diagrams/banner.svg" alt="CryptoBot: algorithmic crypto futures trading simulator" width="100%">
+</p>
 
-Modular algorithmic trading bot for crypto futures (Binance). Scans 27 USDT pairs on the 1h timeframe, combines strategy signals into a conviction score, and opens simulated positions when confidence is high enough.
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Exchange" src="https://img.shields.io/badge/exchange-Binance%20Futures-F0B90B?logo=binance&logoColor=white">
+  <img alt="Mode" src="https://img.shields.io/badge/mode-paper%20trading-26a69a">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white">
+</p>
 
-**Paper trading mode only – no real orders are placed.**
+**CryptoBot** watches 27 USDT pairs on Binance on the 1-hour timeframe. Eight independent strategies look for setups, and a scoring engine combines their opinions into a single **conviction score from 0 to 100**. A trade is only simulated when at least two strategies agree, the score clears the threshold, BTC's trend allows it, and every risk gate passes.
 
----
-
-## Installation
-
-```bash
-# 1. Clone / extract the project
-cd trading_bot
-
-# 2. Virtual environment
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -e .
-
-# 4. Configuration (API keys)
-cp .env.example .env
-# → Fill in BINANCE_API_KEY and BINANCE_SECRET in .env
-```
+> [!IMPORTANT]
+> **This is a simulator, not a live trading system.** No orders are ever sent to the exchange. Fills are at signal price, and slippage, fees and funding are not modelled. Live market data is read-only.
 
 ---
 
-## Usage
+## Contents
 
-```bash
-# Single scan cycle
-python engine.py
-
-# Continuous mode (scan every 60 s)
-python engine.py --loop
-
-# Custom interval (e.g. every 5 minutes)
-python engine.py --loop --interval 300
-```
-
-Charts are generated in `charts/`. Logs go to `trading_bot.log` and the console. Trade history is persisted in `trades.db`.
+- [What it looks like](#what-it-looks-like)
+- [How one cycle works](#how-one-cycle-works)
+- [Strategies](#strategies)
+- [Conviction scoring](#conviction-scoring)
+- [BTC regime filter](#btc-regime-filter)
+- [Risk management](#risk-management)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Project structure](#project-structure)
+- [Tests](#tests)
+- [Roadmap and limitations](#roadmap-and-limitations)
 
 ---
 
-## Tests
+## What it looks like
 
-```bash
-# Run all tests
-pytest tests/
+Every chart below is produced by the bot itself and written to `charts/`.
 
-# Run a specific test file
-pytest tests/test_risk_manager.py
+### Backtest replay
 
-# Run a specific test class or method
-pytest tests/test_risk_manager.py::TestPartialTakeProfit
-pytest tests/test_risk_manager.py::TestPartialTakeProfit::test_tp1_partial_close
+`python engine.py --backtest` replays the strategy stack candle by candle over the last 500 hours. At each step the strategies only see data up to that candle, so there is no look-ahead bias. ▲ marks a long signal that passed scoring, ▼ a short.
 
-# Verbose output
-pytest tests/ -v
-```
+<p align="center"><img src="docs/images/backtest-replay.png" alt="Backtest signal replay on BTC/USDT" width="100%"></p>
+
+### Signal review
+
+When a signal is accepted, the bot renders the setup: entry (yellow), stop-loss zone (red), take-profit zone (teal), the EMA stack, volume and RSI. The same image is attached to the Discord notification.
+
+<p align="center"><img src="docs/images/signal-review.png" alt="Signal review chart for an accepted ETH/USDT long" width="100%"></p>
+
+<details>
+<summary><b>More charts: technical analysis and performance dashboard</b></summary>
+
+<br>
+
+**Technical analysis:** candles with EMA 20/50/200 and Bollinger Bands, plus volume, RSI and MACD panels.
+
+<p align="center"><img src="docs/images/technical-analysis.png" alt="BTC/USDT technical analysis chart" width="100%"></p>
+
+**Performance dashboard:** equity curve with drawdown shading, P&L distribution, win rate by strategy, and P&L by side. Shown here from an early paper-trading session with only a few trades.
+
+<p align="center"><img src="docs/images/performance-dashboard.png" alt="Portfolio performance dashboard" width="100%"></p>
+
+</details>
+
+---
+
+## How one cycle works
+
+Each run of `run_cycle()` goes through the whole pipeline. If the portfolio has no capacity left, the strategy scan is skipped, but open trades are still managed.
+
+<p align="center"><img src="docs/diagrams/pipeline.svg" alt="Trading cycle pipeline" width="100%"></p>
 
 ---
 
 ## Strategies
 
-| # | Name | Style | Timeframe |
-|---|------|-------|-----------|
-| 1 | Divergence OBOS | Mean-reversion scalp | 1h |
-| 2 | Monday Range Sweep | Liquidity sweep / ICT | 1h |
-| 3 | Fib Confluence | Swing confirmation | 1h |
-| 4 | Multi-Market Scanner | Algorithmic scanning | 1h |
-| 5 | Statistical Limits | Quant mean-reversion (z-score) | 1h |
-| 6 | Bollinger Breakout | Multi-setup BB strategy | 1h |
+Every strategy is stateless. It receives the enriched OHLCV dataframe and returns signals tagged **WEAK**, **MODERATE** or **STRONG** according to its own internal criteria. Combining strategies is the scoring engine's job, not theirs.
 
-Each strategy independently sets `SignalStrength` (WEAK / MODERATE / STRONG) based on its own internal criteria. The cross-strategy combination is handled by the score aggregator, not inside the strategies.
+| #   | Strategy                   | Idea                                                                                           | Style                       |
+| --- | -------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------- |
+| 1   | **Divergence OBOS**        | RSI divergence while price is overbought or oversold                                           | Mean reversion              |
+| 2   | **Monday Range Sweep**     | Monday's high and low act as liquidity pools: trade the reversal after a stop hunt beyond them | Liquidity sweep (SMC / ICT) |
+| 3   | **Fib Confluence**         | RSI divergence, a 38.2 % / 61.8 % Fibonacci level and market structure must line up            | Swing confirmation          |
+| 4   | **Multi-Market Scanner**   | Several momentum indicators align at the same time, amplified by volume spikes                 | Momentum scan               |
+| 5   | **Statistical Limits**     | Historical price distribution (z-score) defines high-probability reversion zones               | Quant mean reversion        |
+| 6   | **Bollinger Multi-Setup**  | Three setups: squeeze breakout, mean reversion, riding the bands                               | Volatility / trend          |
+| 7   | **Shrink Volume Pullback** | Low-volume pullback to an EMA support inside a trend, filtered by EMA 200                      | Trend continuation          |
+| 8   | **Range Trading**          | Bounces between Bollinger Bands in a confirmed range (BTC and ETH only)                        | Range mean reversion        |
 
----
-
-## Signal Scoring
-
-Strategies produce signals independently. `ScoreAggregator` (`core/scoring.py`) combines them into a single conviction score per symbol (0–100).
-
-### Score calculation
-
-Each strategy contributes points based on its signal strength:
-
-| Strength | Points (default) |
-|----------|-----------------|
-| STRONG | 40 |
-| MODERATE | 30 |
-| WEAK | 10 |
-
-Rules applied in order:
-1. **Direction conflict** on the same symbol → symbol skipped entirely.
-2. **One contribution per strategy** — if a strategy fires multiple signals, only the strongest counts.
-3. **Minimum 2 strategies** must contribute — a single strategy can never trigger a trade alone.
-4. **Score capped at 100**.
-5. **Weekend penalty** — score multiplied by `SCORING.weekend_factor` (default 0.5) on Saturday and Sunday.
-6. **Thresholds**: `score > 60` → BUY, `score > 80` → STRONG BUY, otherwise no trade.
-
-### Example combinations (weekday)
-
-| Combination | Score | Result |
-|---|---|---|
-| 1× STRONG | 40 | No trade |
-| 2× MODERATE | 60 | No trade |
-| STRONG + MODERATE | 70 | BUY |
-| 2× STRONG | 80 | BUY |
-| 2× STRONG (weekend) | 40 | No trade |
-
-The same `ScoreAggregator` is used by both the live engine and the backtest chart (passing the candle's historical timestamp so weekend detection is accurate in replay).
+All indicators (RSI, MACD, Bollinger Bands, ATR, EMA 9/20/50/200, Fibonacci levels, volume ratios) are computed once in `core/indicators.py`, never inside a strategy.
 
 ---
 
-## BTC Market Regime Filter
+## Conviction scoring
 
-Before taking altcoin trades, the bot analyses BTC/USDT to avoid counter-trend entries during strong BTC moves.
+`ScoreAggregator` (`core/scoring.py`) turns every strategy's opinion on a symbol into a single number.
 
-| Regime | Allowed altcoin trades |
-|--------|------------------------|
-| STRONG_BULLISH | LONG only |
-| BULLISH | Prefer LONG, avoid SHORT |
-| NEUTRAL | Both directions |
-| BEARISH | Prefer SHORT, avoid LONG |
-| STRONG_BEARISH | SHORT only |
+<p align="center"><img src="docs/diagrams/scoring.svg" alt="Scoring examples against BUY and STRONG BUY thresholds" width="100%"></p>
 
-BTC/USDT trades are never filtered by this rule.
+The rules are applied in this order:
+
+1. **Direction conflict.** If one strategy says long and another says short on the same symbol, the symbol is skipped.
+2. **One vote per strategy.** If a strategy fires several signals, only its strongest one counts.
+3. **At least 2 strategies.** A single strategy can never trigger a trade on its own.
+4. **Cap at 100.**
+5. **Time adjustment.** The score is multiplied by **0.6 on weekends** (thinner liquidity) and by **1.2 during the US equity session**, 09:30–16:00 New York time, on weekdays.
+6. **Thresholds.** A score **> 60** gives a **BUY**, **> 80** a **STRONG BUY**. Anything else is discarded.
+
+The live engine and the backtest replay use the same aggregator. In replay, the candle's own timestamp is passed in, so weekend and session detection match history rather than wall-clock time.
 
 ---
 
-## Risk Management
+## BTC regime filter
+
+Altcoins tend to follow Bitcoin. Before trading an altcoin, the bot classifies BTC/USDT's regime from its EMA trend and RSI, and refuses trades that fight it.
+
+| BTC regime     | Altcoin longs | Altcoin shorts |
+| -------------- | :-----------: | :------------: |
+| STRONG_BULLISH |      Yes      |       No       |
+| BULLISH        |      Yes      |       No       |
+| NEUTRAL        |      Yes      |      Yes       |
+| BEARISH        |      No       |      Yes       |
+| STRONG_BEARISH |      No       |      Yes       |
+
+BTC/USDT's own signals are never filtered.
+
+---
+
+## Risk management
+
+### Gates
+
+A scored signal must clear every gate, in order. The first one that fails rejects it.
+
+<p align="center"><img src="docs/diagrams/risk-gates.svg" alt="Ordered risk gates" width="100%"></p>
 
 ### Position sizing
 
-Sizing is **risk-based fractional**: `quantity = (equity × risk%) / risk_distance`.
+Sizing is risk-based: a stop-loss hit always costs **1 % of equity**, whatever the stop distance.
 
-The notional is then capped to the remaining exposure budget (`max_total_exposure − used_margin`) so the portfolio never exceeds its total exposure limit even after partial TP exits free up margin.
+```
+quantity = (equity × 1 %) / |entry − stop_loss|
+```
 
-| Parameter | Default |
-|-----------|---------|
-| Max risk per trade | 1% of equity |
-| Max total exposure | 30% of equity |
-| Max simultaneous positions | 3 |
-| Minimum R:R ratio | 2.0 |
+The only cap on notional is the remaining exposure budget (`30 % of equity − margin in use`). Margin in use is computed from the *remaining* quantity, so partial exits free budget immediately.
 
-### Dynamic position limit
+### Trade lifecycle
 
-Each losing trade closed today reduces the maximum number of new positions that can be opened for the rest of the day:
+<p align="center"><img src="docs/diagrams/trade-lifecycle.svg" alt="Take-profit scale-out and stop management" width="100%"></p>
 
-`effective_max = max_open_positions − daily_losses`
-
-The strategy scan is skipped entirely once no capacity remains.
-
-### Take-profit scale-out
-
-Each trade has 3 take-profit levels calculated as a percentage of the reward distance:
-
-| Level | % of reward | Close % | Action |
-|-------|-------------|---------|--------|
-| TP1 | 50% | 50% | Close half + move SL to breakeven |
-| TP2 | 75% | 25% | Close quarter |
-| TP3 | 100% | 25% | Close remaining |
-
-After TP1 the trade is risk-free (SL at entry). A trade is counted as a **win** if it closed in profit **or** if TP1 was hit (partial profit already banked).
+| Level | Distance (% of reward) | Position closed | Then                    |
+| ----- | :--------------------: | :-------------: | ----------------------- |
+| TP1   |          50 %          |      50 %       | Stop moved to breakeven |
+| TP2   |          75 %          |      25 %       | n/a                     |
+| TP3   |         100 %          |      25 %       | Trade closed            |
 
 ### Circuit breakers
 
-| Parameter | Default |
-|-----------|---------|
-| Trailing stop activation | +1.5% unrealised profit |
-| Max daily drawdown | 3% → halt new trades |
-| Max consecutive losses | 3 → halt new trades |
+| Trigger            | Default                              | Effect                                |
+| ------------------ | ------------------------------------ | ------------------------------------- |
+| Daily drawdown     | −3 %                                 | No new trades for the rest of the day |
+| Consecutive losses | 3                                    | No new trades for the rest of the day |
+| Trailing stop      | +1.5 % unrealised profit, before TP1 | Locks in profit                       |
+| Signal cooldown    | 12 h per symbol                      | Avoids re-entering the same move      |
+
+### Persistence
+
+Every trade is stored in `trades.db` (SQLite) when it opens, at each partial take-profit and when it closes. On restart, the bot restores open positions, trade history, equity (from the last closed trade's snapshot), win/loss counters and today's loss count.
 
 ---
 
-## Persistence
+## Getting started
 
-All trades are automatically saved to `trades.db` (SQLite). On restart, the bot recovers:
+### Requirements
 
-- Open positions (resumed without re-entering)
-- Full closed trade history (win rate, equity baseline)
-- Equity from the last recorded snapshot
-- Daily loss count (for the dynamic position limit)
+- Python **3.11+**
+- Optional: Binance API keys. Public market data works without them, and if the exchange can't be reached the fetcher falls back to synthetic data.
 
-No configuration is required — the database is created automatically on first run.
-
----
-
-## Notifications
-
-The bot uses a `Notifier` dispatcher (`utils/notifier.py`). Notification channels are registered as callbacks at startup — adding a new channel (Telegram, email, etc.) requires no changes to the trading cycle.
-
-### Discord (optional)
-
-1. Create a webhook: *Discord Server Settings → Integrations → Webhooks → New Webhook → Copy URL*
-2. Add to `.env`:
+### Install
 
 ```bash
-DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+git clone https://github.com/AlekNomu/trading_bot.git
+cd trading_bot
+
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+
+pip install -e .
+
+cp .env.example .env              # then fill in what you need
 ```
 
-3. Restart the bot — signals and trade closures are sent automatically.
+### Run
+
+```bash
+python engine.py                          # one scan cycle
+python engine.py --loop                   # scan continuously (every 60 s)
+python engine.py --loop --interval 300    # scan every 5 minutes
+
+python engine.py --backtest               # replay signals on the whole watchlist
+python engine.py --backtest BTC/USDT ETH/USDT
+```
+
+Output:
+
+| Output        | Location                    |
+| ------------- | --------------------------- |
+| Charts        | `charts/`                   |
+| Logs          | console + `trading_bot.log` |
+| Trade history | `trades.db`                 |
+
+### Discord notifications (optional)
+
+1. In Discord: *Server Settings → Integrations → Webhooks → New Webhook → Copy URL*.
+2. Add it to `.env`:
+   ```bash
+   DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+   ```
+3. Restart the bot. Accepted signals (with their chart), take-profit hits and closed trades are posted automatically.
+
+Notifications go through a small fan-out dispatcher (`utils/notifier.py`). To add Telegram, email or another channel, register a new listener. The trading cycle doesn't change.
 
 ---
 
-## Switching to Live Trading (future)
+## Configuration
 
-1. Set `EXCHANGE_TESTNET = False` in `config.py`.
-2. Replace simulated `open_trade` / `close_trade` calls in `engine.py` with real CCXT orders.
-3. Test first on the Binance testnet with small amounts.
+Every tunable parameter lives in [`config.py`](config.py), grouped in three dataclasses:
 
-> **Warning**: the current version places **no real orders**. All logic is simulated and logged.
+| Instance     | Covers                                | Examples                                                                 |
+| ------------ | ------------------------------------- | ------------------------------------------------------------------------ |
+| `RISK`       | Sizing, gates, drawdown limits, TP/SL | `max_risk_per_trade_pct=1.0`, `max_open_positions=3`, `min_rr_ratio=2.0` |
+| `SCORING`    | Points, thresholds, time factors      | `score_strong=40`, `buy_threshold=60`, `weekend_factor=0.6`              |
+| `INDICATORS` | Indicator periods and thresholds      | `rsi_period=14`, `bb_std=2.0`, `ema_periods=[9, 20, 50, 200]`            |
+
+The watchlist (`WATCHLIST`), the simulated starting capital (`RISK.initial_capital`, 1 000 USDT) and the database path (`TRADES_DB_PATH`) are set there too.
 
 ---
 
-## License
+### Adding a strategy
 
-MIT — see LICENSE for details.
+1. Create `strategies/my_strategy.py`, subclass `BaseStrategy`, set `name = "my_strategy"`.
+2. Implement `generate_signals(symbol, df) -> List[Signal]`, using only columns produced by `add_all_indicators`.
+3. Set `SignalStrength` from the strategy's own conviction, not from confluence.
+4. Register it in `strategies/__init__.py::create_strategies()`. The engine and the backtest both pick it up from there.
+5. Add tests in `tests/`.
+
+---
+
+## Tests
+
+The suite uses synthetic OHLCV data and mocks the exchange, so it makes no network calls.
+
+```bash
+pytest tests/                                            # everything
+pytest tests/test_risk_manager.py -v                     # one module
+pytest tests/test_risk_manager.py::TestPartialTakeProfit # one class
+```
+
+Coverage includes models, indicators, scoring (thresholds, weekend, US session), risk gates and sizing, partial take-profits, state recovery, SQLite round-trips, the data fetcher, every strategy, the BTC regime filter and notifier isolation.
+
+---
+
+> [!WARNING]
+> This project is for education and research. Nothing here is financial advice. Past signals, in replay or in simulation, say nothing about future results.

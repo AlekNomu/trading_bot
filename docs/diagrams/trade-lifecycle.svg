@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="Take-profit scale-out on a long trade: TP1 closes 50 percent and moves the stop to breakeven, TP2 and TP3 close 25 percent each">
+  <defs>
+    <linearGradient id="profit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26a69a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#26a69a" stop-opacity="0.04"/>
+    </linearGradient>
+    <style>
+      text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .t    { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .st   { font-size: 13.5px; fill: #b8bdd0; }
+      .ax   { font-size: 12px; fill: #9aa0b4; }
+      .lvl  { font-size: 13px; font-weight: 700; }
+      .lvls { font-size: 12px; fill: #9aa0b4; }
+      .call { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .calls{ font-size: 12px; fill: #b8bdd0; }
+      .bar  { font-size: 12px; font-weight: 700; fill: #0d0d1a; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="560" rx="18" fill="#1a1a2e"/>
+  <text x="40" y="44" class="t">Life of a trade: scale-out at three take-profits</text>
+  <text x="40" y="70" class="st">LONG example · entry 100 · stop 95 (1R = 5) · final target 110 (R:R 2.0) · sized so that hitting the stop costs 1% of equity</text>
+
+  <!-- plot area -->
+  <rect x="110" y="92" width="830" height="352" rx="8" fill="#0d0d1a"/>
+  <!-- profit zone -->
+  <rect x="110" y="101" width="830" height="212" fill="url(#profit)"/>
+  <!-- risk zone -->
+  <rect x="110" y="313" width="290" height="106" fill="#ef5350" fill-opacity="0.10"/>
+
+  <!-- y labels: y(p) = 440 - (p - 94) * 21.18 -->
+  <text x="98" y="105" class="ax" text-anchor="end">110</text>
+  <text x="98" y="158" class="ax" text-anchor="end">107.5</text>
+  <text x="98" y="211" class="ax" text-anchor="end">105</text>
+  <text x="98" y="317" class="ax" text-anchor="end">100</text>
+  <text x="98" y="423" class="ax" text-anchor="end">95</text>
+
+  <!-- TP lines -->
+  <line x1="110" y1="101" x2="940" y2="101" stroke="#26a69a" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <line x1="110" y1="154" x2="940" y2="154" stroke="#26a69a" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <line x1="110" y1="207" x2="940" y2="207" stroke="#26a69a" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <!-- Entry -->
+  <line x1="110" y1="313" x2="940" y2="313" stroke="#ffd700" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <!-- Stop: initial then breakeven -->
+  <line x1="110" y1="419" x2="400" y2="419" stroke="#ef5350" stroke-width="2.2"/>
+  <line x1="400" y1="419" x2="400" y2="313" stroke="#ef5350" stroke-width="1.4" stroke-dasharray="3 4"/>
+  <line x1="400" y1="313" x2="900" y2="313" stroke="#ef5350" stroke-width="2.2"/>
+
+  <!-- level labels -->
+  <text x="956" y="99"  class="lvl" fill="#26a69a">TP3 · 110</text>
+  <text x="956" y="115" class="lvls">100% of reward · close last 25%</text>
+  <text x="956" y="152" class="lvl" fill="#26a69a">TP2 · 107.5</text>
+  <text x="956" y="168" class="lvls">75% of reward · close 25%</text>
+  <text x="956" y="205" class="lvl" fill="#26a69a">TP1 · 105</text>
+  <text x="956" y="221" class="lvls">50% of reward · close 50%</text>
+  <text x="956" y="311" class="lvl" fill="#ffd700">Entry · 100</text>
+  <text x="956" y="327" class="lvls">stop moves here after TP1</text>
+  <text x="956" y="417" class="lvl" fill="#ef5350">Stop-loss · 95</text>
+  <text x="956" y="433" class="lvls">initial risk = 1R</text>
+
+  <!-- price path -->
+  <polyline points="130,313 180,300 220,280 260,330 300,300 340,250 400,207 450,240 500,262 540,290 590,236 650,186 700,154 760,178 820,140 860,122 900,101"
+            fill="none" stroke="#e6e6f0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- entry marker -->
+  <polygon points="130,330 121,346 139,346" fill="#00e676"/>
+
+  <!-- hit markers -->
+  <circle cx="400" cy="207" r="8" fill="#26a69a" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="700" cy="154" r="8" fill="#26a69a" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="900" cy="101" r="8" fill="#26a69a" stroke="#ffffff" stroke-width="2"/>
+
+  <!-- callouts -->
+  <g transform="translate(250 128)">
+    <rect width="190" height="50" rx="8" fill="#1a1a2e" stroke="#26a69a"/>
+    <text x="12" y="21" class="call">TP1 · close 50%</text>
+    <text x="12" y="39" class="calls">Stop → breakeven: risk-free</text>
+  </g>
+  <line x1="390" y1="178" x2="398" y2="198" stroke="#26a69a" stroke-width="1.2"/>
+
+  <g transform="translate(470 100)">
+    <rect width="160" height="50" rx="8" fill="#1a1a2e" stroke="#26a69a"/>
+    <text x="12" y="21" class="call">TP2 · close 25%</text>
+    <text x="12" y="39" class="calls">25% still running</text>
+  </g>
+  <line x1="630" y1="136" x2="691" y2="152" stroke="#26a69a" stroke-width="1.2"/>
+
+  <g transform="translate(740 232)">
+    <rect width="176" height="50" rx="8" fill="#1a1a2e" stroke="#26a69a"/>
+    <text x="12" y="21" class="call">TP3 · close 25%</text>
+    <text x="12" y="39" class="calls">Trade fully closed</text>
+  </g>
+  <line x1="880" y1="232" x2="897" y2="110" stroke="#26a69a" stroke-width="1.2"/>
+
+  <g transform="translate(150 362)">
+    <text class="calls" x="0" y="0">Before TP1, a trailing stop kicks in</text>
+    <text class="calls" x="0" y="17">once the trade is +1.5% in profit</text>
+  </g>
+
+  <!-- position remaining -->
+  <text x="40" y="482" class="ax">Position</text>
+  <text x="40" y="498" class="ax">remaining</text>
+  <rect x="130" y="470" width="270" height="36" rx="4" fill="#26a69a"/>
+  <rect x="400" y="479" width="300" height="27" rx="4" fill="#26a69a" fill-opacity="0.75"/>
+  <rect x="700" y="488" width="200" height="18" rx="4" fill="#26a69a" fill-opacity="0.5"/>
+  <text x="265" y="493" class="bar" text-anchor="middle">100%</text>
+  <text x="550" y="497" class="bar" text-anchor="middle">50%</text>
+  <text x="800" y="501" class="bar" text-anchor="middle">25%</text>
+  <text x="910" y="501" class="ax">0%</text>
+
+  <text x="40" y="540" class="st">A trade counts as a win if it closes in profit or if TP1 was hit, because the partial profit is already banked.</text>
+</svg>

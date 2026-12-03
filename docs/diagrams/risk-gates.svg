@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="Risk gates checked in order before a scored signal becomes a trade">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ef5350"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#00e676"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .t   { font-size: 20px; font-weight: 700; fill: #ffffff; }
+      .st  { font-size: 13.5px; fill: #b8bdd0; }
+      .n   { font-size: 13px; font-weight: 800; fill: #0d0d1a; }
+      .g   { font-size: 15px; font-weight: 700; fill: #ffffff; }
+      .gs  { font-size: 12.5px; fill: #9aa0b4; }
+      .rj  { font-size: 12.5px; font-weight: 600; fill: #ef5350; }
+      .cap { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; fill: #9aa0b4; }
+      .code{ font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; fill: #e6e6f0; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="720" rx="18" fill="#1a1a2e"/>
+  <text x="40" y="44" class="t">Risk gates: every check must pass, in this order</text>
+  <text x="40" y="70" class="st">The first failed gate rejects the signal. Gates 1 to 3 also halt the bot for the rest of the day.</text>
+
+  <text x="40" y="100" class="cap">SCORED SIGNAL IN</text>
+  <text x="900" y="100" class="cap">REJECTED IF</text>
+
+  <!-- Gate rows: y0 = 110 + i*54 ; bar width shrinks -->
+  <g>
+    <rect x="40" y="110" width="760" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="132" r="13" fill="#90a4ae"/><text x="66" y="137" class="n" text-anchor="middle">0</text>
+    <text x="92" y="129" class="g">Cooldown</text><text x="92" y="146" class="gs">engine · one accepted signal per symbol per 12h</text>
+    <line x1="800" y1="132" x2="892" y2="132" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="137" class="rj">signal on this symbol &lt; 12h ago</text>
+  </g>
+  <g>
+    <rect x="40" y="164" width="745" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="186" r="13" fill="#ef5350"/><text x="66" y="191" class="n" text-anchor="middle">1</text>
+    <text x="92" y="183" class="g">Circuit breaker</text><text x="92" y="200" class="gs">bot already halted today</text>
+    <line x1="785" y1="186" x2="892" y2="186" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="191" class="rj">halted</text>
+  </g>
+  <g>
+    <rect x="40" y="218" width="730" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="240" r="13" fill="#ef5350"/><text x="66" y="245" class="n" text-anchor="middle">2</text>
+    <text x="92" y="237" class="g">Consecutive losses</text><text x="92" y="254" class="gs">losing streak limit</text>
+    <line x1="770" y1="240" x2="892" y2="240" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="245" class="rj">≥ 3 losses in a row → halt</text>
+  </g>
+  <g>
+    <rect x="40" y="272" width="715" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="294" r="13" fill="#ef5350"/><text x="66" y="299" class="n" text-anchor="middle">3</text>
+    <text x="92" y="291" class="g">Daily drawdown</text><text x="92" y="308" class="gs">realised P&amp;L since 00:00 UTC</text>
+    <line x1="755" y1="294" x2="892" y2="294" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="299" class="rj">≤ −3% of day-start equity → halt</text>
+  </g>
+  <g>
+    <rect x="40" y="326" width="700" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="348" r="13" fill="#ffd700"/><text x="66" y="353" class="n" text-anchor="middle">4</text>
+    <text x="92" y="345" class="g">Dynamic position limit</text><text x="92" y="362" class="gs">max = 3 − losing trades closed today</text>
+    <line x1="740" y1="348" x2="892" y2="348" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="353" class="rj">no slot left</text>
+  </g>
+  <g>
+    <rect x="40" y="380" width="685" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="402" r="13" fill="#ffd700"/><text x="66" y="407" class="n" text-anchor="middle">5</text>
+    <text x="92" y="399" class="g">One position per symbol</text><text x="92" y="416" class="gs">no stacking, no hedging</text>
+    <line x1="725" y1="402" x2="892" y2="402" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="407" class="rj">same or opposite side already open</text>
+  </g>
+  <g>
+    <rect x="40" y="434" width="670" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="456" r="13" fill="#b388ff"/><text x="66" y="461" class="n" text-anchor="middle">6</text>
+    <text x="92" y="453" class="g">Reward : risk</text><text x="92" y="470" class="gs">distance to target vs distance to stop</text>
+    <line x1="710" y1="456" x2="892" y2="456" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="461" class="rj">R:R &lt; 2.0</text>
+  </g>
+  <g>
+    <rect x="40" y="488" width="655" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="510" r="13" fill="#b388ff"/><text x="66" y="515" class="n" text-anchor="middle">7</text>
+    <text x="92" y="507" class="g">Signal strength</text><text x="92" y="524" class="gs">set by the score aggregator</text>
+    <line x1="695" y1="510" x2="892" y2="510" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="515" class="rj">WEAK</text>
+  </g>
+  <g>
+    <rect x="40" y="542" width="640" height="44" rx="10" fill="#0d0d1a" stroke="#333355"/>
+    <circle cx="66" cy="564" r="13" fill="#26a69a"/><text x="66" y="569" class="n" text-anchor="middle">8</text>
+    <text x="92" y="561" class="g">Total exposure</text><text x="92" y="578" class="gs">open notional across all positions</text>
+    <line x1="680" y1="564" x2="892" y2="564" stroke="#ef5350" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+    <text x="900" y="569" class="rj">≥ 30% of equity in use</text>
+  </g>
+
+  <!-- Accepted: sizing -->
+  <line x1="66" y1="586" x2="66" y2="616" stroke="#00e676" stroke-width="2" marker-end="url(#arrG)"/>
+  <rect x="40" y="620" width="1120" height="76" rx="12" fill="#00e676" fill-opacity="0.08" stroke="#00e676"/>
+  <text x="62" y="648" class="g">Accepted → risk-based position size</text>
+  <text x="62" y="676" class="code">quantity = equity × 1% / |entry − stop|   →   notional trimmed to fit the remaining 30% exposure budget</text>
+</svg>

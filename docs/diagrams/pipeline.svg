@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="590" viewBox="0 0 1240 590" role="img" aria-label="One trading cycle: data, indicators, BTC regime, capacity check, strategies, scoring, risk gates, trade management">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#9aa0b4"/>
+    </marker>
+    <marker id="arrY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#00e676"/>
+    </marker>
+    <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ef5350"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .h  { font-size: 16px; font-weight: 700; fill: #ffffff; }
+      .s  { font-size: 12.5px; fill: #b8bdd0; }
+      .lbl { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+      .sec { font-size: 12px; font-weight: 700; letter-spacing: 2px; fill: #9aa0b4; }
+      .node { fill: #0d0d1a; stroke: #333355; stroke-width: 1.5; }
+      .flow { stroke: #9aa0b4; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="590" rx="18" fill="#1a1a2e"/>
+
+  <!-- Row 1: data -->
+  <text x="40" y="36" class="sec">1 · MARKET DATA</text>
+  <rect x="40" y="52" width="240" height="84" rx="12" class="node"/>
+  <rect x="40" y="52" width="6" height="84" rx="3" fill="#ffd700"/>
+  <text x="62" y="86" class="h">Fetch OHLCV</text>
+  <text x="62" y="110" class="s">27 pairs · 500 × 1h candles (CCXT)</text>
+
+  <rect x="320" y="52" width="240" height="84" rx="12" class="node"/>
+  <rect x="320" y="52" width="6" height="84" rx="3" fill="#ffd700"/>
+  <text x="342" y="86" class="h">Indicators</text>
+  <text x="342" y="110" class="s">RSI · MACD · BB · ATR · EMA · Fib</text>
+
+  <rect x="600" y="52" width="240" height="84" rx="12" class="node"/>
+  <rect x="600" y="52" width="6" height="84" rx="3" fill="#ffd700"/>
+  <text x="622" y="86" class="h">BTC regime</text>
+  <text x="622" y="110" class="s">Strong bull → strong bear</text>
+
+  <line x1="280" y1="94" x2="316" y2="94" class="flow" marker-end="url(#arr)"/>
+  <line x1="560" y1="94" x2="596" y2="94" class="flow" marker-end="url(#arr)"/>
+  <line x1="840" y1="94" x2="896" y2="94" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Decision -->
+  <polygon points="1010,40 1120,94 1010,148 900,94" fill="#0d0d1a" stroke="#ffd700" stroke-width="1.8"/>
+  <text x="1010" y="90" class="h" text-anchor="middle">Capacity</text>
+  <text x="1010" y="110" class="s" text-anchor="middle">left?</text>
+
+  <!-- YES path -->
+  <path d="M1010 148 L1010 182 L128 182 L128 238" fill="none" stroke="#00e676" stroke-width="1.8" marker-end="url(#arrY)"/>
+  <text x="1022" y="172" class="lbl" fill="#00e676">YES</text>
+
+  <!-- NO path -->
+  <path d="M1120 94 L1192 94 L1192 412" fill="none" stroke="#ef5350" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrN)"/>
+  <text x="1130" y="84" class="lbl" fill="#ef5350">NO</text>
+  <text x="1182" y="300" class="s" text-anchor="end" transform="rotate(-90 1182 300)">skip strategy scan</text>
+
+  <!-- Row 2: signal pipeline -->
+  <rect x="40" y="242" width="176" height="92" rx="12" class="node"/>
+  <rect x="40" y="242" width="6" height="92" rx="3" fill="#26a69a"/>
+  <text x="60" y="276" class="h">8 strategies</text>
+  <text x="60" y="298" class="s">× 27 symbols</text>
+  <text x="60" y="316" class="s">WEAK / MOD / STRONG</text>
+
+  <rect x="246" y="242" width="176" height="92" rx="12" class="node"/>
+  <rect x="246" y="242" width="6" height="92" rx="3" fill="#26a69a"/>
+  <text x="266" y="276" class="h">Regime filter</text>
+  <text x="266" y="298" class="s">No altcoin trade</text>
+  <text x="266" y="316" class="s">against BTC trend</text>
+
+  <rect x="452" y="242" width="176" height="92" rx="12" class="node"/>
+  <rect x="452" y="242" width="6" height="92" rx="3" fill="#b388ff"/>
+  <text x="472" y="276" class="h">Score 0–100</text>
+  <text x="472" y="298" class="s">≥ 2 strategies</text>
+  <text x="472" y="316" class="s">BUY if score &gt; 60</text>
+
+  <rect x="658" y="242" width="176" height="92" rx="12" class="node"/>
+  <rect x="658" y="242" width="6" height="92" rx="3" fill="#ef5350"/>
+  <text x="678" y="276" class="h">Risk gates</text>
+  <text x="678" y="298" class="s">Cooldown · R:R · DD</text>
+  <text x="678" y="316" class="s">exposure · positions</text>
+
+  <rect x="864" y="242" width="176" height="92" rx="12" class="node" stroke="#00e676"/>
+  <rect x="864" y="242" width="6" height="92" rx="3" fill="#00e676"/>
+  <text x="884" y="276" class="h">Open trade</text>
+  <text x="884" y="298" class="s">Risk-based sizing</text>
+  <text x="884" y="316" class="s">TP1 / TP2 / TP3 set</text>
+
+  <line x1="216" y1="288" x2="242" y2="288" class="flow" marker-end="url(#arr)"/>
+  <line x1="422" y1="288" x2="448" y2="288" class="flow" marker-end="url(#arr)"/>
+  <line x1="628" y1="288" x2="654" y2="288" class="flow" marker-end="url(#arr)"/>
+  <line x1="834" y1="288" x2="860" y2="288" class="flow" marker-end="url(#arr)"/>
+  <line x1="952" y1="334" x2="952" y2="412" class="flow" marker-end="url(#arr)"/>
+
+  <!-- Row 3: always runs -->
+  <rect x="40" y="414" width="1170" height="146" rx="14" fill="none" stroke="#9aa0b4" stroke-width="1.3" stroke-dasharray="5 6"/>
+  <rect x="54" y="404" width="256" height="22" fill="#1a1a2e"/>
+  <text x="64" y="420" class="sec">2 · ALWAYS RUNS, EVERY CYCLE</text>
+
+  <rect x="66" y="448" width="250" height="84" rx="12" class="node"/>
+  <text x="88" y="482" class="h">Manage open trades</text>
+  <text x="88" y="506" class="s">Partial TPs · SL · trailing stop</text>
+
+  <rect x="356" y="448" width="250" height="84" rx="12" class="node"/>
+  <text x="378" y="482" class="h">Persist to SQLite</text>
+  <text x="378" y="506" class="s">Trades + equity snapshots</text>
+
+  <rect x="646" y="448" width="250" height="84" rx="12" class="node"/>
+  <text x="668" y="482" class="h">Notify</text>
+  <text x="668" y="506" class="s">Signal · TP hit · close → Discord</text>
+
+  <rect x="936" y="448" width="250" height="84" rx="12" class="node"/>
+  <text x="958" y="482" class="h">Summary + charts</text>
+  <text x="958" y="506" class="s">Dashboard · signal charts (PNG)</text>
+
+  <line x1="316" y1="490" x2="352" y2="490" class="flow" marker-end="url(#arr)"/>
+  <line x1="606" y1="490" x2="642" y2="490" class="flow" marker-end="url(#arr)"/>
+  <line x1="896" y1="490" x2="932" y2="490" class="flow" marker-end="url(#arr)"/>
+</svg>
